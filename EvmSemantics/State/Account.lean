@@ -84,11 +84,8 @@ instance : CoeFun Storage (fun _ => UInt256 → UInt256) where
     (s.set k v) k' = s k' := by
   show (s.insert k v).getD k' ⟨0⟩ = s.getD k' ⟨0⟩
   rw [Std.HashMap.getD_insert]
-  have hbeq : (k == k') = false := by
-    apply decide_eq_false
-    intro hval
-    apply h
-    cases k; cases k'; exact congrArg UInt256.mk hval.symm
+  have hbeq : (k == k') = false :=
+    Bool.eq_false_iff.mpr fun e => h (LawfulBEq.eq_of_beq e).symm
   simp [hbeq]
 
 end Storage

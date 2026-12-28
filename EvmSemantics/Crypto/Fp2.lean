@@ -1,7 +1,7 @@
 module
 
 public import EvmSemantics.Crypto.FF
-public import Batteries.Tactic.Lint.Misc
+public import Batteries.Linter.Misc
 
 /-!
 `EvmSemantics.Crypto.Fp2` — the quadratic extension

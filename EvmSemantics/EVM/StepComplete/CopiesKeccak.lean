@@ -53,7 +53,7 @@ theorem complete_keccak256 (s : State) (offset size : UInt256) (rest : List UInt
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.keccak, h_stack]
   unfold chargeMem
-  simp only [dif_pos h_mem, dif_pos h_dyn]
+  simp only [dite_eq_left h_mem, dite_eq_left h_dyn]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
         State.activeWordsAfterUInt256, Gas.keccakTotal, UInt256.succ,
         MachineState.memExpansionDelta,
@@ -99,7 +99,7 @@ theorem complete_calldatacopy (s : State) (destOff srcOff sz : UInt256) (rest : 
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
   unfold chargeMem
-  simp only [dif_pos h_mem, dif_pos h_dyn]
+  simp only [dite_eq_left h_mem, dite_eq_left h_dyn]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
         State.activeWordsAfterUInt256, Gas.calldatacopyTotal, UInt256.succ,
         MachineState.memExpansionDelta,
@@ -145,7 +145,7 @@ theorem complete_codecopy (s : State) (destOff srcOff sz : UInt256) (rest : List
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
   unfold chargeMem
-  simp only [dif_pos h_mem, dif_pos h_dyn]
+  simp only [dite_eq_left h_mem, dite_eq_left h_dyn]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
         State.activeWordsAfterUInt256, Gas.codecopyTotal, UInt256.succ,
         MachineState.memExpansionDelta,
@@ -197,7 +197,7 @@ theorem complete_extcodecopy (s : State) (addr destOff srcOff sz : UInt256) (res
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
   unfold chargeMem
-  simp only [dif_pos h_mem, dif_pos h_dyn]
+  simp only [dite_eq_left h_mem, dite_eq_left h_dyn]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
         State.activeWordsAfterUInt256, Gas.extcodecopyTotal, UInt256.succ,
         MachineState.memExpansionDelta,
@@ -243,9 +243,9 @@ theorem complete_returndatacopy (s : State) (destOff srcOff sz : UInt256) (rest 
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   unfold chargeMem
-  simp only [dif_pos h_mem, dif_pos h_dyn]
+  simp only [dite_eq_left h_mem, dite_eq_left h_dyn]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
         State.activeWordsAfterUInt256, Gas.returndatacopyTotal, UInt256.succ,
         MachineState.memExpansionDelta,

@@ -127,7 +127,7 @@ theorem complete_stackUnderflow (s : State) (op : Operation)
         simp only [State.consumeGas, State.fork]
         exact h_sentry
       simp only [stepF.stackMemFlow]
-      rw [if_neg (by simp [h_perm]), if_neg (by simp [h_sentry'])]
+      rw [ite_eq_right (by simp [h_perm]), ite_eq_right (by simp [h_sentry'])]
       rcases hs : s.stack with _ | ⟨_, _ | ⟨_, _⟩⟩ <;>
         rw [hs] at h_under <;>
         first
@@ -136,7 +136,7 @@ theorem complete_stackUnderflow (s : State) (op : Operation)
     case TSTORE =>
       unfold State.underflowReach at h_reach
       simp only [stepF.stackMemFlow]
-      rw [if_neg (by simp [h_reach])]
+      rw [ite_eq_right (by simp [h_reach])]
       rcases hs : s.stack with _ | ⟨_, _ | ⟨_, _⟩⟩ <;>
         rw [hs] at h_under <;>
         first
@@ -195,7 +195,7 @@ theorem complete_stackUnderflow (s : State) (op : Operation)
     obtain ⟨h_perm, h_alt⟩ := h_reach
     simp only [Operation.popArity] at h_under
     simp only [stepF.log]
-    rw [if_neg (by simp [h_perm])]
+    rw [ite_eq_right (by simp [h_perm])]
     rcases hs : s.stack with _ | ⟨offset, _ | ⟨size, rest⟩⟩
     · rw [hs] at h_under; rfl
     · rw [hs] at h_under; rfl
@@ -220,7 +220,7 @@ theorem complete_stackUnderflow (s : State) (op : Operation)
         simp only [List.length_cons] at h_under
         omega
       unfold chargeMem
-      simp only [dif_pos h_mem, dif_pos h_dyn, h_pop]
+      simp only [dite_eq_left h_mem, dite_eq_left h_dyn, h_pop]
       rfl
   | System o =>
     cases o <;> simp only [stepF.system] <;>

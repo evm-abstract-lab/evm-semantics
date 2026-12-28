@@ -14,7 +14,6 @@ conformance harness). This file stays terse and operational.
 ```sh
 lake build                          # build the default target only (evm_semantics exe + lib)
 lake build evm_semantics vmtests statetests gstatetests txtests blockchaintests blockchaintests_engine rlptests trietests  # all runner binaries — what CI builds
-lake exe cache get                  # fetch Mathlib prebuilt oleans (after `lake update`)
 lake lint                           # Batteries runLinter over the EvmSemantics namespace
 .lake/build/bin/evm_semantics       # run the demo (PUSH1 5; PUSH1 3; ADD; STOP -> [8])
 .lake/build/bin/vmtests <corpus>    # legacy VMTests conformance suite
@@ -27,9 +26,8 @@ lake lint                           # Batteries runLinter over the EvmSemantics 
 .lake/build/bin/trietests <dir>     # ethereum/tests TrieTests (MPT root conformance)
 ```
 
-- Cold build is ~10 min (compiles Mathlib); cached, ~30 s. Always `lake exe
-  cache get` before a cold build.
-- Toolchain is pinned in `lean-toolchain` (Lean 4.31.0 + Mathlib v4.31.0).
+- Lean 4.37.1 is pinned in `lean-toolchain`. The only Lake dependency is
+  Batteries v4.37.0, pinned by revision in `lake-manifest.json`.
 
 ## Non-negotiable conventions
 

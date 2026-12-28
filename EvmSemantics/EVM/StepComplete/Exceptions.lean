@@ -66,14 +66,14 @@ theorem complete_initCodeSizeOog (s : State) (op : Operation)
   rcases h_create with rfl | rfl
   · rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
     simp only [stepF.system, h_stack]
-    rw [if_neg (by simp [h_perm]), if_pos h_large]
+    rw [ite_eq_right (by simp [h_perm]), ite_eq_left h_large]
   · -- CREATE2 pops a 4th `salt` slot before the size cap: `h_len` forces
     -- `rest` to be non-empty, exposing it.
     match rest, h_stack, h_len with
     | salt :: rest', h_stack, _ =>
       rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
       simp only [stepF.system, h_stack]
-      rw [if_neg (by simp [h_perm]), if_pos h_large]
+      rw [ite_eq_right (by simp [h_perm]), ite_eq_left h_large]
     | [], h_stack, h_len =>
       exact absurd h_len (by simp [h_stack, Operation.popArity])
 
@@ -174,7 +174,7 @@ theorem complete_jumpBadDest (s : State) (dest : UInt256) (rest : List UInt256)
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [if_neg (by simp [h_bad])]
+  rw [ite_eq_right (by simp [h_bad])]
 
 /-- Completeness for `StepRunning.jumpiBadDest`. -/
 theorem complete_jumpiBadDest (s : State) (dest cond : UInt256) (rest : List UInt256)
@@ -194,7 +194,7 @@ theorem complete_jumpiBadDest (s : State) (dest cond : UInt256) (rest : List UIn
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [if_neg h_cond, if_neg (by simp [h_bad])]
+  rw [ite_eq_right h_cond, ite_eq_right (by simp [h_bad])]
 
 /-- Completeness for `StepRunning.returndatacopyOob`. -/
 theorem complete_returndatacopyOob (s : State) (destOff srcOff sz : UInt256) (rest : List UInt256)
@@ -213,7 +213,7 @@ theorem complete_returndatacopyOob (s : State) (destOff srcOff sz : UInt256) (re
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.env, h_stack]
-  rw [if_pos h_oob]
+  rw [ite_eq_left h_oob]
 
 end StepComplete
 end EVM

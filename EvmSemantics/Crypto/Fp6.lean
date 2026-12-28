@@ -1,7 +1,7 @@
 module
 
 public import EvmSemantics.Crypto.Fp2
-public import Batteries.Tactic.Lint.Misc
+public import Batteries.Linter.Misc
 
 /-!
 `EvmSemantics.Crypto.Fp6` — the sextic tower

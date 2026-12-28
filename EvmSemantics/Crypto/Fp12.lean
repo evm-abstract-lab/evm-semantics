@@ -1,7 +1,7 @@
 module
 
 public import EvmSemantics.Crypto.Fp6
-public import Batteries.Tactic.Lint.Misc
+public import Batteries.Linter.Misc
 
 /-!
 `EvmSemantics.Crypto.Fp12` — the twelfth extension

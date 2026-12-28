@@ -2,7 +2,7 @@ module
 
 public import EvmSemantics.Data.UInt256
 public import EvmSemantics.Data.Bytes
-public import Batteries.Tactic.Lint.Misc
+public import Batteries.Linter.Misc
 
 /-!
 `MachineState` `μ` — the (shallow) machine-level state used by every EVM
@@ -152,7 +152,7 @@ private theorem foldl_set!_read (bytes init : ByteArray) (start : Nat) :
       = if start ≤ a ∧ a < start + n then bytes[a - start]! else init[a]! := by
   intro n
   induction n with
-  | zero => intro a _; rw [if_neg (by omega)]; simp
+  | zero => intro a _; rw [ite_eq_right (by omega)]; simp
   | succ m ih =>
     intro a hsz
     rw [List.range'_concat, List.foldl_append]
@@ -163,11 +163,11 @@ private theorem foldl_set!_read (bytes init : ByteArray) (start : Nat) :
     rw [ByteArray.getElem!_set! _ (start + m) bytes[m]! a (by rw [hWsize]; omega)]
     by_cases hcase : start + m = a
     · subst hcase
-      rw [if_pos rfl, if_pos (by omega), Nat.add_sub_cancel_left]
-    · rw [if_neg hcase, ih a (by omega)]
+      rw [ite_eq_left rfl, ite_eq_left (by omega), Nat.add_sub_cancel_left]
+    · rw [ite_eq_right hcase, ih a (by omega)]
       by_cases hin : start ≤ a ∧ a < start + m
-      · rw [if_pos hin, if_pos (by omega)]
-      · rw [if_neg hin, if_neg (by omega)]
+      · rw [ite_eq_left hin, ite_eq_left (by omega)]
+      · rw [ite_eq_right hin, ite_eq_right (by omega)]
 
 /-- Read-after-write for `writeBytes`, as a zero-padded pointwise read.
     The byte at index `a` is the written byte when `a` lands in the write
@@ -181,7 +181,7 @@ theorem writeBytes_getElem?_getD (bs bytes : ByteArray) (start a : Nat) :
   simp only [getD0_eq_getElem!]
   unfold writeBytes
   split
-  · next hz => rw [if_neg (by omega)]
+  · next hz => rw [ite_eq_right (by omega)]
   · next hne =>
     simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
       Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one,
@@ -195,8 +195,8 @@ theorem writeBytes_getElem?_getD (bs bytes : ByteArray) (start a : Nat) :
       · omega
     rw [foldl_set!_read bytes _ start bytes.size a hsz]
     by_cases hcond : start ≤ a ∧ a < start + bytes.size
-    · rw [if_pos hcond, if_pos hcond]
-    · rw [if_neg hcond, if_neg hcond]
+    · rw [ite_eq_left hcond, ite_eq_left hcond]
+    · rw [ite_eq_right hcond, ite_eq_right hcond]
       split <;> rename_i hc
       · exact append_replicate_zero_getElem! bs _ a
       · rfl

@@ -37,11 +37,14 @@ instance : Repr UInt256 where reprPrec u _ := repr u.toNat
 instance : ToString UInt256 where toString u := toString u.toNat
 instance : Hashable UInt256 where hash u := hash u.val.val
 instance : LawfulBEq UInt256 where
-  eq_of_beq := fun {a b} h => by
-    cases a; cases b
-    have := of_decide_eq_true h
-    simp_all
-  rfl := by intro a; cases a; exact decide_eq_true rfl
+  eq_of_beq := by
+    rintro ⟨a⟩ ⟨b⟩ h
+    change (a == b) = true at h
+    exact congrArg UInt256.mk (LawfulBEq.eq_of_beq h)
+  rfl := by
+    rintro ⟨a⟩
+    change (a == a) = true
+    exact BEq.rfl
 instance : LawfulHashable UInt256 where
   hash_eq a b h := by
     have : a = b := LawfulBEq.eq_of_beq h
@@ -123,9 +126,9 @@ theorem expAux_modEq (base acc e : Nat) :
         congr 1; omega
       rw [hpow]
       rcases Nat.mod_two_eq_zero_or_one e with hpar | hpar
-      · rw [if_neg (by omega), hpar, Nat.pow_zero, Nat.mul_one,
+      · rw [ite_eq_right (by omega), hpar, Nat.pow_zero, Nat.mul_one,
             Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
-      · rw [if_pos hpar, hpar, Nat.pow_one,
+      · rw [ite_eq_left hpar, hpar, Nat.pow_one,
             Nat.mul_mod, Nat.mod_mod, ← Nat.pow_mod, ← Nat.mul_mod]
         rw [Nat.mul_assoc, Nat.mul_comm base ((base*base)^(e/2))]
 

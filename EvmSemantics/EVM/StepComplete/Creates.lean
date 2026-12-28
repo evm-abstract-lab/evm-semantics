@@ -51,7 +51,7 @@ theorem complete_return_ (s : State) (offset size : UInt256) (rest : List UInt25
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
   unfold chargeMem
-  rw [dif_pos h_mem]
+  rw [dite_eq_left h_mem]
   simp only [Except.ok.injEq]
   simp [State.consumeGas, State.consumeMemExp, State.activeWordsAfterUInt256,
         Gas.returnTotal, MachineState.memExpansionDelta, State.fork]
@@ -90,7 +90,7 @@ theorem complete_revert (s : State) (offset size : UInt256) (rest : List UInt256
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
   unfold chargeMem
-  rw [dif_pos h_mem]
+  rw [dite_eq_left h_mem]
   simp only [Except.ok.injEq]
   simp [State.consumeGas, State.consumeMemExp, State.activeWordsAfterUInt256,
         Gas.revertTotal, MachineState.memExpansionDelta, State.fork]
@@ -114,7 +114,7 @@ theorem complete_createStatic (s : State)
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.system, h_stack]
-  rw [if_pos (by simp [h_perm])]
+  rw [ite_eq_left (by simp [h_perm])]
   rfl
 
 /-- Completeness for `StepRunning.createFail`. -/
@@ -150,17 +150,17 @@ theorem complete_createFail (s : State)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
-  rw [if_neg (by simp [h_perm]), if_neg (by simp [h_size])]
+  rw [ite_eq_right (by simp [h_perm]), ite_eq_right (by simp [h_size])]
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .CREATE) h_base).canExpandMemory
       offset.toNat size.toNat := by
     simp only [State.canExpandMemory, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta, Operation.CREATE] at h_gas ⊢
         omega)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp] using h_fail)]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.createCommitted, MachineState.memExpansionDelta,
@@ -207,8 +207,8 @@ theorem complete_createCollision (s : State)
   simp +decide [ stepF.system, h_stack, h_perm, h_size ]
   rw [ chargeMem ]
   split_ifs <;> simp_all +decide [ State.canExpandMemory, State.consumeGas, State.consumeMemExp ]
-  · rw [ if_pos, if_neg ]
-    · rw [ if_pos ]
+  · rw [ ite_eq_left, ite_eq_right ]
+    · rw [ ite_eq_left ]
       · simp +decide [Gas.createCommitted, MachineState.memExpansionDelta,
           State.activeWordsAfterUInt256, State.replaceStackAndIncrPC, State.fork, UInt256.succ,
           show ∀ (a b : UInt256), a + b = a.add b from fun _ _ => rfl]
@@ -260,8 +260,8 @@ theorem complete_create (s : State)
   simp +decide [ stepF.system, h_stack, h_perm, h_size ];
   rw [ chargeMem ];
   split_ifs <;> simp_all +decide [ State.canExpandMemory, State.consumeGas, State.consumeMemExp ];
-  · rw [ if_pos, if_neg ];
-    · rw [ if_pos ];
+  · rw [ ite_eq_left, ite_eq_right ];
+    · rw [ ite_eq_left ];
       · simp +decide [ Gas.createCommitted, MachineState.memExpansionDelta,
             createAddress, State.activeWordsAfterUInt256 ];
         grind;
@@ -292,7 +292,7 @@ theorem complete_create2Static (s : State)
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.system, h_stack]
-  rw [if_pos (by simp [h_perm])]
+  rw [ite_eq_left (by simp [h_perm])]
   rfl
 
 /-- Completeness for `StepRunning.create2Fail`. -/
@@ -329,17 +329,17 @@ theorem complete_create2Fail (s : State)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
-  rw [if_neg (by simp [h_perm]), if_neg (by simp [h_size])]
+  rw [ite_eq_right (by simp [h_perm]), ite_eq_right (by simp [h_size])]
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .CREATE2) h_base).canExpandMemory
       offset.toNat size.toNat := by
     simp only [State.canExpandMemory, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta, Operation.CREATE2] at h_gas ⊢
         omega)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp] using h_fail)]
   simp [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.create2Committed, MachineState.memExpansionDelta,
@@ -392,8 +392,8 @@ theorem complete_create2Collision (s : State)
   simp +decide [ stepF.system, h_stack, h_perm, h_size ]
   rw [ chargeMem ]
   split_ifs <;> simp_all +decide [ State.canExpandMemory, State.consumeGas, State.consumeMemExp ]
-  · rw [ if_pos, if_neg ]
-    · rw [ if_pos ]
+  · rw [ ite_eq_left, ite_eq_right ]
+    · rw [ ite_eq_left ]
       · simp +decide [Gas.create2Committed, MachineState.memExpansionDelta,
           State.activeWordsAfterUInt256, State.replaceStackAndIncrPC, State.fork, UInt256.succ,
           show ∀ (a b : UInt256), a + b = a.add b from fun _ _ => rfl]
@@ -453,8 +453,8 @@ theorem complete_create2 (s : State)
   simp +decide [ stepF.system, h_stack, h_perm, h_size ]
   rw [ chargeMem ]
   split_ifs <;> simp_all +decide [ State.canExpandMemory, State.consumeGas, State.consumeMemExp ]
-  · rw [ if_pos, if_neg ]
-    · rw [ if_pos ]
+  · rw [ ite_eq_left, ite_eq_right ]
+    · rw [ ite_eq_left ]
       · simp +decide [ Gas.create2Committed, MachineState.memExpansionDelta,
             State.activeWordsAfterUInt256 ]
         grind
@@ -485,7 +485,7 @@ theorem complete_selfDestructStatic (s : State)
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.system, h_stack]
-  rw [if_pos (by simp [h_perm])]
+  rw [ite_eq_left (by simp [h_perm])]
   rfl
 
 /-- Completeness for `StepRunning.selfDestruct`. -/
@@ -516,7 +516,7 @@ theorem complete_selfDestruct (s : State)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
-  rw [if_neg (by simp [h_perm])]
+  rw [ite_eq_right (by simp [h_perm])]
   have h_sc : Gas.selfDestructSurcharge s.fork
         ((s.accountMap (AccountAddress.ofUInt256 beneficiary)).isEmpty)
         ((s.accountMap s.executionEnv.address).balance.toNat != 0)
@@ -524,7 +524,7 @@ theorem complete_selfDestruct (s : State)
       ≤ (s.consumeGas (Gas.baseCost s.fork (.System .SELFDESTRUCT)) h_base).gasAvailable := by
     show _ ≤ s.gasAvailable - Gas.baseCost s.fork (.System .SELFDESTRUCT)
     rw [hT] at h_gas; omega
-  rw [dif_pos h_sc]
+  rw [dite_eq_left h_sc]
   simp only [Except.ok.injEq]
   simp [State.consumeGas, State.selfDestructTo, Gas.selfDestructTotal]
   grind

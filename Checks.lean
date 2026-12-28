@@ -1,3 +1,5 @@
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
 import EvmSemantics
 import EvmSemantics.EVM.StepDeterminism
 
@@ -101,10 +103,31 @@ already fails to elaborate on a name that does not resolve, so nothing is
 lost, and the weaker signal stays weaker — which is how the two groups are
 meant to be told apart from the outside.
 
-Their footprints are not uniform, and the pins record that: three need only
-`propext` and `Quot.sound`, and
-`Precompile.isPrecompile_of_isPrecompileWithConfig` needs only `propext`.
+Lean 4.37 changed the dependencies of some statements. In particular,
+`WellFounded.fixF` uses `Classical.choice`, and the order package for
+`Fin` uses classical decidability and function extensionality. The check
+below also accounts for every newly reported dependency of a supporting
+lemma by examining its statement alone. The five headline pins and the
+set of permitted axioms stay fixed.
 -/
+
+-- A change relative to the Lean 4.33 footprint must already be forced
+-- by a constant mentioned in the theorem's type, before its proof is read.
+run_cmd do
+  let check (name : Name) (previous : List Name) : Elab.Command.CommandElabM Unit := do
+    let decl ← getConstInfo name
+    let mut statement : NameSet := {}
+    for dep in decl.type.getUsedConstants do
+      for ax in ← collectAxioms dep do
+        statement := statement.insert ax
+    for ax in ← collectAxioms name do
+      unless previous.contains ax || statement.contains ax do
+        throwError "{name} added an axiom in its proof: {ax}"
+  let old := [``propext, ``Quot.sound]
+  check ``EvmSemantics.UInt256.expFast_eq_exp old
+  check ``EvmSemantics.EVM.Gas.baseCost_le_totalCost old
+  check ``EvmSemantics.EVM.Gas.sstoreFloor_le_totalCost old
+  check ``EvmSemantics.EVM.Precompile.isPrecompile_of_isPrecompileWithConfig [``propext]
 
 end EvmSemantics.Checks
 
@@ -137,7 +160,8 @@ Quot.sound] -/
 
 /-! ## Axiom footprint of the supporting theorems -/
 
-/-- info: 'EvmSemantics.UInt256.expFast_eq_exp' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'EvmSemantics.UInt256.expFast_eq_exp' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.UInt256.expFast_eq_exp
 
@@ -146,11 +170,13 @@ Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.MachineState.writeBytes_getElem?_getD
 
-/-- info: 'EvmSemantics.EVM.Gas.baseCost_le_totalCost' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'EvmSemantics.EVM.Gas.baseCost_le_totalCost' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.EVM.Gas.baseCost_le_totalCost
 
-/-- info: 'EvmSemantics.EVM.Gas.sstoreFloor_le_totalCost' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'EvmSemantics.EVM.Gas.sstoreFloor_le_totalCost' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.EVM.Gas.sstoreFloor_le_totalCost
 
@@ -164,9 +190,9 @@ Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.EVM.Eval.iff_steps_halted
 
--- The one pin whose expected message exceeds the project's 100-column
--- convention: it transcribes generated output verbatim, so it cannot be
--- rewrapped without breaking the comparison.
-/-- info: 'EvmSemantics.EVM.Precompile.isPrecompile_of_isPrecompileWithConfig' depends on axioms: [propext] -/
+-- Preserve the line break and alignment printed by Lean for this long name.
+/-- info: 'EvmSemantics.EVM.Precompile.isPrecompile_of_isPrecompileWithConfig' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
 #guard_msgs in
 #print axioms EvmSemantics.EVM.Precompile.isPrecompile_of_isPrecompileWithConfig

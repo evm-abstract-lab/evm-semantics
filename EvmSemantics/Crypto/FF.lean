@@ -1,6 +1,6 @@
 module
 
-public import Batteries.Tactic.Lint.Misc
+public import Batteries.Linter.Misc
 
 /-!
 `EvmSemantics.Crypto.FF` — field-arithmetic extensions to `Fin p`.
