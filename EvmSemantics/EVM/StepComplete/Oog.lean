@@ -209,10 +209,10 @@ private theorem sstore_floor_contra {s : State}
   split at hsent
   · simp only [decide_eq_true_eq] at hsent
     rename_i hist
-    rw [if_pos hist] at hlt
+    rw [ite_eq_left hist] at hlt
     omega
   · rename_i hist
-    rw [if_neg hist] at hlt
+    rw [ite_eq_right hist] at hlt
     omega
 
 /-- Completeness for `StepRunning.outOfGas`. -/
@@ -253,7 +253,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
           show ¬ Gas.expByteCost s.fork b
               ≤ s.gasAvailable - Gas.baseCost s.fork (.StopArith .EXP)
           omega
-        simp only [stepF.stopArith, hs, dif_neg hdyn]
+        simp only [stepF.stopArith, hs, dite_eq_right hdyn]
     all_goals exact absurd hb (Nat.not_le.mpr hlt)
   | CompBit o => exact absurd hb (Nat.not_le.mpr hlt)
   | Keccak o =>
@@ -269,7 +269,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_keccak hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Keccak .KECCAK256))
             hb).canExpandMemory offset.toNat size.toNat
-        · simp only [stepF.keccak, hs, chargeMem, dif_pos hmem]
+        · simp only [stepF.keccak, hs, chargeMem, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -289,7 +289,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.keccakWordCost size := hlt
             omega
           · rfl
-        · simp only [stepF.keccak, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.keccak, hs, chargeMem, dite_eq_right hmem]
   | Env o =>
     cases o
     case BALANCE =>
@@ -300,7 +300,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       rcases hs : s.stack with _ | ⟨a, rest⟩
       · simp [hs] at hlen
       · rw [totalCost_balance hs] at hlt
-        simp only [stepF.env, hs, dif_neg (Nat.not_le.mpr hlt)]
+        simp only [stepF.env, hs, dite_eq_right (Nat.not_le.mpr hlt)]
     case EXTCODESIZE =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .EXTCODESIZE)) hb) .EXTCODESIZE
@@ -309,7 +309,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       rcases hs : s.stack with _ | ⟨a, rest⟩
       · simp [hs] at hlen
       · rw [totalCost_extcodesize hs] at hlt
-        simp only [stepF.env, hs, dif_neg (Nat.not_le.mpr hlt)]
+        simp only [stepF.env, hs, dite_eq_right (Nat.not_le.mpr hlt)]
     case EXTCODEHASH =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .EXTCODEHASH)) hb) .EXTCODEHASH
@@ -318,7 +318,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       rcases hs : s.stack with _ | ⟨a, rest⟩
       · simp [hs] at hlen
       · rw [totalCost_extcodehash hs] at hlt
-        simp only [stepF.env, hs, dif_neg (Nat.not_le.mpr hlt)]
+        simp only [stepF.env, hs, dite_eq_right (Nat.not_le.mpr hlt)]
     case CALLDATACOPY =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .CALLDATACOPY)) hb) .CALLDATACOPY
@@ -331,7 +331,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_calldatacopy hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Env .CALLDATACOPY))
             hb).canExpandMemory destOff.toNat sz.toNat
-        · simp only [stepF.env, hs, chargeMem, dif_pos hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -351,7 +351,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.copyWordCost sz := hlt
             omega
           · rfl
-        · simp only [stepF.env, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_right hmem]
     case CODECOPY =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .CODECOPY)) hb) .CODECOPY
@@ -364,7 +364,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_codecopy hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Env .CODECOPY))
             hb).canExpandMemory destOff.toNat sz.toNat
-        · simp only [stepF.env, hs, chargeMem, dif_pos hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -384,7 +384,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.copyWordCost sz := hlt
             omega
           · rfl
-        · simp only [stepF.env, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_right hmem]
     case EXTCODECOPY =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .EXTCODECOPY)) hb) .EXTCODECOPY
@@ -398,7 +398,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_extcodecopy hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Env .EXTCODECOPY))
             hb).canExpandMemory destOff.toNat sz.toNat
-        · simp only [stepF.env, hs, chargeMem, dif_pos hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -420,7 +420,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                    + Gas.accountColdSurcharge s (AccountAddress.ofUInt256 a)) := hlt
             omega
           · rfl
-        · simp only [stepF.env, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.env, hs, chargeMem, dite_eq_right hmem]
     case RETURNDATACOPY =>
       show stepF.env s
           (s.consumeGas (Gas.baseCost s.fork (.Env .RETURNDATACOPY)) hb) .RETURNDATACOPY
@@ -436,7 +436,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
         rw [totalCost_returndatacopy hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Env .RETURNDATACOPY))
             hb).canExpandMemory destOff.toNat sz.toNat
-        · simp only [stepF.env, hs, if_neg hno, chargeMem, dif_pos hmem]
+        · simp only [stepF.env, hs, ite_eq_right hno, chargeMem, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -456,7 +456,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.copyWordCost sz := hlt
             omega
           · rfl
-        · simp only [stepF.env, hs, if_neg hno, chargeMem, dif_neg hmem]
+        · simp only [stepF.env, hs, ite_eq_right hno, chargeMem, dite_eq_right hmem]
     all_goals exact absurd hb (Nat.not_le.mpr hlt)
   | Block o => exact absurd hb (Nat.not_le.mpr hlt)
   | StackMemFlow o =>
@@ -481,7 +481,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                   s.activeWords.toNat offset.toNat 32)
                 - MachineState.memCost s.activeWords.toNat) := hlt
           omega
-        · simp only [stepF.stackMemFlow, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.stackMemFlow, hs, chargeMem, dite_eq_right hmem]
     case MSTORE =>
       show stepF.stackMemFlow s
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .MSTORE)) hb) .MSTORE
@@ -503,7 +503,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                   s.activeWords.toNat offset.toNat 32)
                 - MachineState.memCost s.activeWords.toNat) := hlt
           omega
-        · simp only [stepF.stackMemFlow, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.stackMemFlow, hs, chargeMem, dite_eq_right hmem]
     case MSTORE8 =>
       show stepF.stackMemFlow s
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .MSTORE8)) hb) .MSTORE8
@@ -525,7 +525,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                   s.activeWords.toNat offset.toNat 1)
                 - MachineState.memCost s.activeWords.toNat) := hlt
           omega
-        · simp only [stepF.stackMemFlow, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.stackMemFlow, hs, chargeMem, dite_eq_right hmem]
     case SLOAD =>
       show stepF.stackMemFlow s
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .SLOAD)) hb) .SLOAD
@@ -534,7 +534,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       rcases hs : s.stack with _ | ⟨key, rest⟩
       · simp [hs] at hlen
       · rw [totalCost_sload hs] at hlt
-        simp only [stepF.stackMemFlow, hs, dif_neg (Nat.not_le.mpr hlt)]
+        simp only [stepF.stackMemFlow, hs, dite_eq_right (Nat.not_le.mpr hlt)]
     case SSTORE =>
       show stepF.stackMemFlow s
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .SSTORE)) hb) .SSTORE
@@ -543,7 +543,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       have hns : ¬ ¬ (s.executionEnv.permitStateMutation = true) := by simp [hperm]
       by_cases hsent : Gas.sstoreSentry s.fork
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .SSTORE)) hb).gasAvailable = true
-      · simp only [stepF.stackMemFlow, if_neg hns, if_pos hsent]
+      · simp only [stepF.stackMemFlow, ite_eq_right hns, ite_eq_left hsent]
       · rcases hs : s.stack with _ | ⟨key, _ | ⟨value, rest⟩⟩
         · rw [totalCost_sstore_nil hs] at hlt
           exact (sstore_floor_contra hb hsent hlt).elim
@@ -583,7 +583,8 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                       + Gas.sstoreColdSurcharge s key))
                   ≤ s.gasAvailable := Nat.max_le.mpr ⟨h1, by omega⟩
               omega
-          simp only [stepF.stackMemFlow, if_neg hns, if_neg hsent, hs, dif_neg hcost]
+          simp only [stepF.stackMemFlow, ite_eq_right hns, ite_eq_right hsent, hs,
+            dite_eq_right hcost]
     case MCOPY =>
       show stepF.stackMemFlow s
           (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .MCOPY)) hb) .MCOPY
@@ -596,7 +597,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_mcopy hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.StackMemFlow .MCOPY))
             hb).canExpandMemory2 destOff.toNat sz.toNat srcOff.toNat sz.toNat
-        · simp only [stepF.stackMemFlow, hs, chargeMem2, dif_pos hmem]
+        · simp only [stepF.stackMemFlow, hs, chargeMem2, dite_eq_left hmem]
           split
           · rename_i hdyn
             exfalso
@@ -619,7 +620,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.copyWordCost sz := hlt
             omega
           · rfl
-        · simp only [stepF.stackMemFlow, hs, chargeMem2, dif_neg hmem]
+        · simp only [stepF.stackMemFlow, hs, chargeMem2, dite_eq_right hmem]
     all_goals exact absurd hb (Nat.not_le.mpr hlt)
   | Push o => exact absurd hb (Nat.not_le.mpr hlt)
   | Dup o => exact absurd hb (Nat.not_le.mpr hlt)
@@ -639,7 +640,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
     · rw [totalCost_log o hs] at hlt
       by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.Log o))
           hb).canExpandMemory offset.toNat size.toNat
-      · simp only [stepF.log, if_neg hns, hs, chargeMem, dif_pos hmem]
+      · simp only [stepF.log, ite_eq_right hns, hs, chargeMem, dite_eq_left hmem]
         split
         · rename_i hdyn
           exfalso
@@ -663,7 +664,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
             simpa only [MachineState.memExpansionDelta] using hlt
           omega
         · rfl
-      · simp only [stepF.log, if_neg hns, hs, chargeMem, dif_neg hmem]
+      · simp only [stepF.log, ite_eq_right hns, hs, chargeMem, dite_eq_right hmem]
   | System o =>
     cases o
     case RETURN =>
@@ -687,7 +688,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                   s.activeWords.toNat offset.toNat size.toNat)
                 - MachineState.memCost s.activeWords.toNat) := hlt
           omega
-        · simp only [stepF.system, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.system, hs, chargeMem, dite_eq_right hmem]
     case REVERT =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .REVERT)) hb) .REVERT
@@ -709,7 +710,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                   s.activeWords.toNat offset.toNat size.toNat)
                 - MachineState.memCost s.activeWords.toNat) := hlt
           omega
-        · simp only [stepF.system, hs, chargeMem, dif_neg hmem]
+        · simp only [stepF.system, hs, chargeMem, dite_eq_right hmem]
     case CALL =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .CALL)) hb) .CALL
@@ -732,7 +733,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
         rw [totalCost_call hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .CALL))
             hb).canExpandMemory2 argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [stepF.system, hs, if_neg hns, chargeMem2, dif_pos hmem]
+        · simp only [stepF.system, hs, ite_eq_right hns, chargeMem2, dite_eq_left hmem]
           split
           · rename_i hsc
             split
@@ -803,7 +804,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
               omega
             · rfl
           · rfl
-        · simp only [stepF.system, hs, if_neg hns, chargeMem2, dif_neg hmem]
+        · simp only [stepF.system, hs, ite_eq_right hns, chargeMem2, dite_eq_right hmem]
     case CALLCODE =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .CALLCODE)) hb) .CALLCODE
@@ -822,7 +823,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_callcode hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .CALLCODE))
             hb).canExpandMemory2 argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [stepF.system, hs, chargeMem2, dif_pos hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_left hmem]
           split
           · rename_i hsc
             split
@@ -883,7 +884,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
               omega
             · rfl
           · rfl
-        · simp only [stepF.system, hs, chargeMem2, dif_neg hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_right hmem]
     case DELEGATECALL =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .DELEGATECALL)) hb) .DELEGATECALL
@@ -901,7 +902,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_delegatecall hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .DELEGATECALL))
             hb).canExpandMemory2 argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [stepF.system, hs, chargeMem2, dif_pos hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_left hmem]
           split
           · rename_i hsc
             split
@@ -957,7 +958,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
               omega
             · rfl
           · rfl
-        · simp only [stepF.system, hs, chargeMem2, dif_neg hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_right hmem]
     case STATICCALL =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .STATICCALL)) hb) .STATICCALL
@@ -975,7 +976,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · rw [totalCost_staticcall hs] at hlt
         by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .STATICCALL))
             hb).canExpandMemory2 argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [stepF.system, hs, chargeMem2, dif_pos hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_left hmem]
           split
           · rename_i hsc
             split
@@ -1031,7 +1032,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
               omega
             · rfl
           · rfl
-        · simp only [stepF.system, hs, chargeMem2, dif_neg hmem]
+        · simp only [stepF.system, hs, chargeMem2, dite_eq_right hmem]
     case SELFDESTRUCT =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .SELFDESTRUCT)) hb) .SELFDESTRUCT
@@ -1060,7 +1061,7 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 + Gas.selfDestructColdSurcharge s
                     (AccountAddress.ofUInt256 beneficiary)) := hlt
           omega
-        · simp only [stepF.system, hs, if_neg hns, dif_neg hsc]
+        · simp only [stepF.system, hs, ite_eq_right hns, dite_eq_right hsc]
     case CREATE =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .CREATE)) hb) .CREATE
@@ -1073,11 +1074,12 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · simp [hs] at hlen
       · simp [hs] at hlen
       · by_cases hlarge : Gas.initCodeTooLarge s.fork size.toNat = true
-        · simp only [stepF.system, hs, if_neg hns, if_pos hlarge]
+        · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_left hlarge]
         · rw [totalCost_create hs] at hlt
           by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .CREATE))
               hb).canExpandMemory offset.toNat size.toNat
-          · simp only [stepF.system, hs, if_neg hns, if_neg hlarge, chargeMem, dif_pos hmem]
+          · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_right hlarge,
+              chargeMem, dite_eq_left hmem]
             split
             · rename_i hic
               exfalso
@@ -1105,7 +1107,8 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 allBut64_le _ _
               omega
             · rfl
-          · simp only [stepF.system, hs, if_neg hns, if_neg hlarge, chargeMem, dif_neg hmem]
+          · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_right hlarge,
+              chargeMem, dite_eq_right hmem]
     case CREATE2 =>
       show stepF.system s
           (s.consumeGas (Gas.baseCost s.fork (.System .CREATE2)) hb) .CREATE2
@@ -1119,11 +1122,12 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
       · simp [hs] at hlen
       · simp [hs] at hlen
       · by_cases hlarge : Gas.initCodeTooLarge s.fork size.toNat = true
-        · simp only [stepF.system, hs, if_neg hns, if_pos hlarge]
+        · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_left hlarge]
         · rw [totalCost_create2 hs] at hlt
           by_cases hmem : (s.consumeGas (Gas.baseCost s.fork (.System .CREATE2))
               hb).canExpandMemory offset.toNat size.toNat
-          · simp only [stepF.system, hs, if_neg hns, if_neg hlarge, chargeMem, dif_pos hmem]
+          · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_right hlarge,
+              chargeMem, dite_eq_left hmem]
             split
             · rename_i hhash
               exfalso
@@ -1153,7 +1157,8 @@ theorem complete_outOfGas (s : State) (op : Operation) (cost : Nat)
                 allBut64_le _ _
               omega
             · rfl
-          · simp only [stepF.system, hs, if_neg hns, if_neg hlarge, chargeMem, dif_neg hmem]
+          · simp only [stepF.system, hs, ite_eq_right hns, ite_eq_right hlarge,
+              chargeMem, dite_eq_right hmem]
     all_goals exact absurd hb (Nat.not_le.mpr hlt)
 
 end StepComplete

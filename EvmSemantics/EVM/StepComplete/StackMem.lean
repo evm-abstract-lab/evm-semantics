@@ -65,7 +65,7 @@ theorem complete_mload (s : State) (offset : UInt256) (rest : List UInt256)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .MLOAD) h_base).canExpandMemory
                  offset.toNat 32 := by
     simp only [State.canExpandMemory, State.consumeGas]; rw [hL] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
+  simp only [chargeMem, dite_eq_left h_mem]
   simp only [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.mloadTotal, UInt256.succ,
     MachineState.memExpansionDelta, MachineState.mload,
@@ -102,7 +102,7 @@ theorem complete_mstore (s : State) (offset value : UInt256) (rest : List UInt25
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .MSTORE) h_base).canExpandMemory
                  offset.toNat 32 := by
     simp only [State.canExpandMemory, State.consumeGas]; rw [hL] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
+  simp only [chargeMem, dite_eq_left h_mem]
   simp only [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.mstoreTotal, UInt256.succ,
     MachineState.memExpansionDelta, MachineState.mstore,
@@ -140,7 +140,7 @@ theorem complete_mstore8 (s : State) (offset value : UInt256) (rest : List UInt2
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .MSTORE8) h_base).canExpandMemory
                  offset.toNat 1 := by
     simp only [State.canExpandMemory, State.consumeGas]; rw [hL] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
+  simp only [chargeMem, dite_eq_left h_mem]
   simp only [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.mstore8Total, UInt256.succ,
     MachineState.memExpansionDelta, MachineState.mstore8,
@@ -203,7 +203,7 @@ theorem complete_mcopy (s : State) (destOff srcOff sz : UInt256) (rest : List UI
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .MCOPY) h_base).canExpandMemory2
                  destOff.toNat sz.toNat srcOff.toNat sz.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hL] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
+  simp only [chargeMem2, dite_eq_left h_mem]
   have h_dyn : Gas.copyWordCost sz ≤
       ((s.consumeGas (Gas.baseCost s.fork .MCOPY) h_base).consumeMemExp2
         destOff.toNat sz.toNat srcOff.toNat sz.toNat h_mem).gasAvailable := by
@@ -211,7 +211,7 @@ theorem complete_mcopy (s : State) (destOff srcOff sz : UInt256) (rest : List UI
     rw [hL] at h_gas
     simp only [MachineState.memExpansionDelta2] at h_gas h_mem ⊢
     omega
-  simp only [dif_pos h_dyn]
+  simp only [dite_eq_left h_dyn]
   simp only [State.consumeGas, State.consumeMemExp2, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256_2, Gas.mcopyTotal, UInt256.succ,
     MachineState.memExpansionDelta2, MachineState.mcopy,
@@ -244,7 +244,7 @@ theorem complete_sload (s : State) (key : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [dif_pos h_gas]
+  rw [dite_eq_left h_gas]
   rfl
 
 /-- Completeness for `StepRunning.sstore`. -/
@@ -289,8 +289,8 @@ theorem complete_sstore (s : State) (key value : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.stackMemFlow]
-  rw [if_neg (by simp [h_perm])]
-  rw [if_neg (by simp [State.consumeGas, h_sentry])]
+  rw [ite_eq_right (by simp [h_perm])]
+  rw [ite_eq_right (by simp [State.consumeGas, h_sentry])]
   simp only [h_stack]
   have h_cost :
       Gas.sstoreCost s.fork (s.substate.originalStorage s.executionEnv.address key)
@@ -298,7 +298,7 @@ theorem complete_sstore (s : State) (key value : UInt256) (rest : List UInt256)
         + Gas.sstoreColdSurcharge s key
       ≤ (s.consumeGas (Gas.baseCost s.fork .SSTORE) h_base).gasAvailable := by
     simp only [State.consumeGas]; rw [hL] at h_gas; omega
-  rw [dif_pos h_cost]
+  rw [dite_eq_left h_cost]
   simp only [State.consumeGas, State.replaceStackAndIncrPC, Gas.sstoreTotal, UInt256.succ,
     show ∀ (a b : UInt256), a + b = a.add b from fun _ _ => rfl]
   grind
@@ -351,7 +351,7 @@ theorem complete_tstore (s : State) (key value : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow]
-  rw [if_neg (by simp [h_perm])]
+  rw [ite_eq_right (by simp [h_perm])]
   simp only [h_stack]
   rfl
 

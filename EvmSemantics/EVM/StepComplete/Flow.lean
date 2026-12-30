@@ -144,7 +144,7 @@ theorem complete_jump (s : State) (dest : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [if_pos h_valid]
+  rw [ite_eq_left h_valid]
   rfl
 
 /-- Completeness for `StepRunning.jumpi_taken`. -/
@@ -169,7 +169,7 @@ theorem complete_jumpi_taken (s : State) (dest cond : UInt256) (rest : List UInt
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [if_neg h_cond, if_pos h_valid]
+  rw [ite_eq_right h_cond, ite_eq_left h_valid]
   rfl
 
 /-- Completeness for `StepRunning.jumpi_notTaken`. -/
@@ -193,7 +193,7 @@ theorem complete_jumpi_notTaken (s : State) (dest cond : UInt256) (rest : List U
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.stackMemFlow, h_stack]
-  rw [if_pos (Decidable.of_not_not h_cond)]
+  rw [ite_eq_left (Decidable.of_not_not h_cond)]
   rfl
 
 /-- Completeness for `StepRunning.pc`. -/
@@ -293,12 +293,12 @@ theorem complete_log (s : State) (n : Fin 5) (offset size : UInt256)
     rw [hL] at h_gas; omega
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
-  simp only [stepF.log, h_perm, not_true, if_false, h_stack, List.cons_append]
+  simp only [stepF.log, h_perm, not_true, ite_false, h_stack, List.cons_append]
   have h_mem : (s.consumeGas (Gas.baseCost s.fork (.Log ⟨n⟩)) h_base).canExpandMemory
                  offset.toNat size.toNat := by
     simp only [State.canExpandMemory, State.consumeGas]
     rw [hL] at h_gas; omega
-  simp only [chargeMem, dif_pos h_mem]
+  simp only [chargeMem, dite_eq_left h_mem]
   have h_dyn : Gas.logDataCost size ≤
       ((s.consumeGas (Gas.baseCost s.fork (.Log ⟨n⟩)) h_base).consumeMemExp
         offset.toNat size.toNat h_mem).gasAvailable := by
@@ -306,7 +306,7 @@ theorem complete_log (s : State) (n : Fin 5) (offset size : UInt256)
     rw [hL] at h_gas
     simp only [MachineState.memExpansionDelta] at h_gas h_mem ⊢
     omega
-  simp only [dif_pos h_dyn]
+  simp only [dite_eq_left h_dyn]
   rw [← h_topics_n, popN_append]
   simp only [State.consumeGas, State.consumeMemExp, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256, Gas.logTotal, UInt256.succ,

@@ -39,7 +39,7 @@ theorem complete_callStatic (s : State)
   refine stepF_eq_error ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_gas]
   simp only [stepF.system, h_stack]
-  rw [if_pos ⟨by simp [h_perm], h_value⟩]
+  rw [ite_eq_left ⟨by simp [h_perm], h_value⟩]
   rfl
 
 /-- Completeness for `StepRunning.call`. -/
@@ -96,9 +96,9 @@ theorem complete_call (s : State)
     rw [ stepF.system ] ; simp +decide [ h_stack ] ;
     rw [ chargeMem2 ];
     split_ifs <;> simp_all +decide [ State.canExpandMemory2, State.consumeGas ];
-    · rw [ if_pos ];
-      · rw [ if_pos ];
-        · rw [ if_neg ];
+    · rw [ ite_eq_left ];
+      · rw [ ite_eq_left ];
+        · rw [ ite_eq_right ];
           · simp +decide [ State.consumeGas, State.consumeMemExp2,
               State.activeWordsAfterUInt256_2, Gas.callCommitted,
               MachineState.memExpansionDelta2, State.callTargetCode, State.delegateOf ];
@@ -112,9 +112,9 @@ theorem complete_call (s : State)
         simp +decide [ Gas.callCommitted ] at *;
         simp +decide [ MachineState.memExpansionDelta2 ] at *;
         grind;
-    · rw [ if_pos ];
-      · rw [ if_pos ];
-        · rw [ if_neg ];
+    · rw [ ite_eq_left ];
+      · rw [ ite_eq_left ];
+        · rw [ ite_eq_right ];
           · simp +decide [ State.consumeGas, State.consumeMemExp2,
               State.activeWordsAfterUInt256_2, Gas.callCommitted,
               MachineState.memExpansionDelta2, State.callTargetCode, State.delegateOf ];
@@ -192,7 +192,7 @@ theorem complete_callFail (s : State)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.system, h_stack]
-  rw [if_neg (by
+  rw [ite_eq_right (by
     rintro ⟨hp, hv⟩
     rcases h_static with h | h
     · exact hp h
@@ -200,19 +200,19 @@ theorem complete_callFail (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .CALL) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.CALL] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.CALL] at *
         unfold Gas.callCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.CALL] at h_afford ⊢
         exact h_afford)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_fail)]
   by_cases h_vnz : value.toNat != 0 <;>
     simp [h_vnz, State.consumeGas, State.consumeMemExp2, State.replaceStackAndIncrPC,
@@ -274,20 +274,20 @@ theorem complete_callcode (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .CALLCODE) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.CALLCODE] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.CALLCODE] at *
         unfold Gas.callcodeCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.CALLCODE]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_neg (by
+  rw [ite_eq_right (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_take)]
   simp only [State.consumeGas, State.consumeMemExp2,
     State.enterCall, State.activeWordsAfterUInt256_2, State.callTargetCode,
@@ -347,20 +347,20 @@ theorem complete_callcodeFail (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .CALLCODE) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.CALLCODE] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.CALLCODE] at *
         unfold Gas.callcodeCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.CALLCODE]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_fail)]
   by_cases h_vnz : value.toNat != 0 <;>
     simp [h_vnz, State.consumeGas, State.consumeMemExp2, State.replaceStackAndIncrPC,
@@ -419,20 +419,20 @@ theorem complete_delegatecall (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .DELEGATECALL) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.DELEGATECALL] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.DELEGATECALL] at *
         unfold Gas.delegatecallCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.DELEGATECALL]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_neg (by
+  rw [ite_eq_right (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_take)]
   simp only [State.consumeGas, State.consumeMemExp2,
     State.enterCallFor, State.activeWordsAfterUInt256_2, State.callTargetCode,
@@ -490,20 +490,20 @@ theorem complete_delegatecallFail (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .DELEGATECALL) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.DELEGATECALL] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.DELEGATECALL] at *
         unfold Gas.delegatecallCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.DELEGATECALL]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_fail)]
   simp [State.consumeGas, State.consumeMemExp2, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256_2, Gas.delegatecallCommitted, MachineState.memExpansionDelta2,
@@ -561,20 +561,20 @@ theorem complete_staticcall (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .STATICCALL) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.STATICCALL] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.STATICCALL] at *
         unfold Gas.staticcallCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.STATICCALL]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_neg (by
+  rw [ite_eq_right (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_take)]
   simp only [State.consumeGas, State.consumeMemExp2,
     State.enterCallFor, State.activeWordsAfterUInt256_2, State.callTargetCode,
@@ -632,20 +632,20 @@ theorem complete_staticcallFail (s : State)
   have h_mem : (s.consumeGas (Gas.baseCost s.fork .STATICCALL) h_base).canExpandMemory2
       argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat := by
     simp only [State.canExpandMemory2, State.consumeGas]; rw [hC] at h_gas; omega
-  simp only [chargeMem2, dif_pos h_mem]
-  rw [dif_pos (by
+  simp only [chargeMem2, dite_eq_left h_mem]
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas]
         rw [hC] at h_gas
         simp only [MachineState.memExpansionDelta2, Operation.STATICCALL] at h_gas ⊢
         omega)]
-  rw [dif_pos (by
+  rw [dite_eq_left (by
         simp only [State.consumeMemExp2, State.consumeGas, Operation.STATICCALL] at *
         unfold Gas.staticcallCommitted at *
         simp_all only [Nat.sub_sub]
         simp only [State.fork, MachineState.memExpansionDelta2, Operation.STATICCALL]
           at h_afford ⊢
         exact h_afford)]
-  rw [if_pos (by
+  rw [ite_eq_left (by
         simpa only [State.consumeGas, State.consumeMemExp2] using h_fail)]
   simp [State.consumeGas, State.consumeMemExp2, State.replaceStackAndIncrPC,
     State.activeWordsAfterUInt256_2, Gas.staticcallCommitted, MachineState.memExpansionDelta2,

@@ -88,7 +88,7 @@ theorem stepFE_dispatch {s : State} {op : Operation}
   split
   · rename_i h; rw [h_np] at h; cases h
   · simp only [h_dec]
-    rw [if_neg (by omega), dif_pos h_g]
+    rw [ite_eq_right (by omega), dite_eq_left h_g]
     cases op <;> rfl
 
 /-- `stepFE` on a running, non-precompile frame whose byte fails to
@@ -120,7 +120,7 @@ theorem stepFE_overflow {s : State} {op : Operation}
   split
   · rename_i h; rw [h_np] at h; cases h
   · simp only [h_dec]
-    rw [if_pos h_over]
+    rw [ite_eq_left h_over]
 
 /-- `stepFE` when the base fee itself is unaffordable (checked right
     after the overflow guard): `OutOfGas`. -/
@@ -138,7 +138,7 @@ theorem stepFE_baseOog {s : State} {op : Operation}
   split
   · rename_i h; rw [h_np] at h; cases h
   · simp only [h_dec]
-    rw [if_neg (by omega), dif_neg (by omega)]
+    rw [ite_eq_right (by omega), dite_eq_right (by omega)]
 
 end EVM
 end EvmSemantics

@@ -237,9 +237,14 @@ lake build           # compile library + executable
 .lake/build/bin/evm_semantics
 ```
 
-A `lake exe cache get` is recommended after the first `lake update` to
-fetch Mathlib's precompiled `.olean` artifacts. The cold build is
-~10 minutes; cached, ~30 seconds.
+The build uses Lean 4.37.1 and the Batteries v4.37.0 revision recorded
+in `lake-manifest.json`. Batteries is the only external Lake package.
+
+`Checks.lean` pins the same three standard axioms for the five headline
+theorems. Four supporting lemmas now have additional transitive dependencies
+from Lean's well-founded recursion and finite-order instances. The build
+checks that each new dependency is already required by the statement and
+still pins the exact set for each theorem.
 
 ## Linting
 

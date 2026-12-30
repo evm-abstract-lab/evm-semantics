@@ -237,7 +237,7 @@ theorem complete_exp (s : State) (a b : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.stopArith, h_stack]
-  rw [dif_pos (show Gas.expByteCost s.fork b ≤
+  rw [dite_eq_left (show Gas.expByteCost s.fork b ≤
         (s.consumeGas (Gas.baseCost s.fork (.StopArith .EXP)) h_base).gasAvailable by
       simp only [State.consumeGas]; omega)]
   rw [UInt256.expFast_eq_exp]

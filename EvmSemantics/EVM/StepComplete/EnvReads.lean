@@ -70,7 +70,7 @@ theorem complete_balance (s : State) (addr : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
-  rw [dif_pos h_gas]
+  rw [dite_eq_left h_gas]
   rfl
 
 /-- Completeness for `StepRunning.origin`. -/
@@ -243,7 +243,7 @@ theorem complete_extcodesize (s : State) (addr : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
-  rw [dif_pos h_gas]
+  rw [dite_eq_left h_gas]
   rfl
 
 /-- Completeness for `StepRunning.returndatasize`. -/
@@ -292,7 +292,7 @@ theorem complete_extcodehash (s : State) (addr : UInt256) (rest : List UInt256)
   refine stepF_eq_ok ?_
   rw [stepFE_dispatch h_run h_np h_dec h_cap h_base]
   simp only [stepF.env, h_stack]
-  rw [dif_pos h_gas]
+  rw [dite_eq_left h_gas]
   rfl
 
 end StepComplete

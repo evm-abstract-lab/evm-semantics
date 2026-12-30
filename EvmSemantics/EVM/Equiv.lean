@@ -477,9 +477,9 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
     match h_stack : s.stack, h with
     | gasArg :: toArg :: value :: argsOff :: argsLen :: retOff :: retLen :: rest, h =>
       by_cases h_static : ¬ s.executionEnv.permitStateMutation ∧ value.toNat ≠ 0
-      · simp only [if_pos h_static, static] at h
+      · simp only [ite_eq_left h_static, static] at h
         cases h
-      · simp only [if_neg h_static] at h
+      · simp only [ite_eq_right h_static] at h
         -- Complement of the static check for the `call`/`callFail` premise:
         -- either the frame permits mutation or no value is transferred.
         have h_static' : s.executionEnv.permitStateMutation = true ∨ value.toNat = 0 := by
@@ -490,7 +490,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CALL)) h_gas).canExpandMemory2
               argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CALL) with hbase
           set md := MachineState.memCost
                       (MachineState.activeWordsAfter
@@ -690,7 +690,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .CALLCODE)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .CALLCODE) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -902,7 +902,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .DELEGATECALL)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .DELEGATECALL) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -1064,7 +1064,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .STATICCALL)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .STATICCALL) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -1275,7 +1275,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CREATE)) h_gas).canExpandMemory
               offset.toNat size.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CREATE) with hbase
           set md := MachineState.memCost
                       (MachineState.activeWordsAfter s.activeWords.toNat
@@ -1443,7 +1443,7 @@ theorem system_sound (s : State) (op : Operation.SystemOps)
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CREATE2)) h_gas).canExpandMemory
               offset.toNat size.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CREATE2) with hbase
           set md := MachineState.memCost
                       (MachineState.activeWordsAfter s.activeWords.toNat
@@ -3930,19 +3930,19 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
     match h_stack : s.stack, h with
     | gasArg :: toArg :: value :: argsOff :: argsLen :: retOff :: retLen :: rest, h =>
       by_cases h_static : ¬ s.executionEnv.permitStateMutation ∧ value.toNat ≠ 0
-      · simp only [if_pos h_static, static] at h
+      · simp only [ite_eq_left h_static, static] at h
         cases h
         refine mk_callStatic h_dec h_stack gasArg toArg value argsOff argsLen retOff
           retLen rest rfl ?_ h_static.2 h_gas h_cap
         rcases Bool.eq_false_or_eq_true s.executionEnv.permitStateMutation with hp | hp
         · exact absurd hp h_static.1
         · exact hp
-      · simp only [if_neg h_static] at h
+      · simp only [ite_eq_right h_static] at h
         unfold chargeMem2 at h
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CALL)) h_gas).canExpandMemory2
               argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CALL) with hbase
           set md := MachineState.memCost
                       (MachineState.activeWordsAfter
@@ -4069,7 +4069,7 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .CALLCODE)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .CALLCODE) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -4182,7 +4182,7 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .DELEGATECALL)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .DELEGATECALL) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -4290,7 +4290,7 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
       by_cases h_mem :
           (s.consumeGas (Gas.baseCost s.fork (.System .STATICCALL)) h_gas).canExpandMemory2
             argsOff.toNat argsLen.toNat retOff.toNat retLen.toNat
-      · simp only [h_mem, dif_pos] at h
+      · simp only [h_mem, dite_eq_left] at h
         set base := Gas.baseCost s.fork (.System .STATICCALL) with hbase
         set md := MachineState.memCost
                     (MachineState.activeWordsAfter
@@ -4393,13 +4393,13 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
     match h_stack : s.stack, h with
     | beneficiary :: rest, h =>
       by_cases h_perm : ¬ s.executionEnv.permitStateMutation
-      · simp only [if_pos h_perm, static] at h
+      · simp only [ite_eq_left h_perm, static] at h
         cases h
         refine mk_staticMode h_dec h_stack ?_ h_cap h_gas
           (by simp [State.staticReach, h_stack]) ?_
         · show (Operation.System .SELFDESTRUCT).isStateMutating = true; rfl
         · simp at h_perm; exact h_perm
-      · simp only [if_neg h_perm] at h
+      · simp only [ite_eq_right h_perm] at h
         split at h
         · cases h  -- surcharge OK; .ok contradicts .error
         · -- surcharge OOG: the real total is `Gas.selfDestructTotal`.
@@ -4425,13 +4425,13 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
     match h_stack : s.stack, h with
     | value :: offset :: size :: rest, h =>
       by_cases h_perm : ¬ s.executionEnv.permitStateMutation
-      · simp only [if_pos h_perm, static] at h
+      · simp only [ite_eq_left h_perm, static] at h
         cases h
         refine mk_staticMode h_dec h_stack ?_ h_cap h_gas
           (by simp [State.staticReach, h_stack]) ?_
         · show (Operation.System .CREATE).isStateMutating = true; rfl
         · simp at h_perm; exact h_perm
-      · simp only [if_neg h_perm] at h
+      · simp only [ite_eq_right h_perm] at h
         -- EIP-3860: oversized init code aborts exceptionally, consuming all
         -- gas — a size-cap failure, covered by the dedicated rule.
         split at h
@@ -4444,7 +4444,7 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CREATE)) h_gas).canExpandMemory
               offset.toNat size.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CREATE) with hbase
           set md := MachineState.memCost (MachineState.activeWordsAfter
                       s.activeWords.toNat offset.toNat size.toNat)
@@ -4513,13 +4513,13 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
     match h_stack : s.stack, h with
     | value :: offset :: size :: salt :: rest, h =>
       by_cases h_perm : ¬ s.executionEnv.permitStateMutation
-      · simp only [if_pos h_perm, static] at h
+      · simp only [ite_eq_left h_perm, static] at h
         cases h
         refine mk_staticMode h_dec h_stack ?_ h_cap h_gas
           (by simp [State.staticReach, h_stack]) ?_
         · show (Operation.System .CREATE2).isStateMutating = true; rfl
         · simp at h_perm; exact h_perm
-      · simp only [if_neg h_perm] at h
+      · simp only [ite_eq_right h_perm] at h
         -- EIP-3860: oversized init code aborts exceptionally, consuming all
         -- gas — a size-cap failure, covered by the dedicated rule.
         split at h
@@ -4532,7 +4532,7 @@ theorem system_sound_error (s : State) (op : Operation.SystemOps)
         by_cases h_mem :
             (s.consumeGas (Gas.baseCost s.fork (.System .CREATE2)) h_gas).canExpandMemory
               offset.toNat size.toNat
-        · simp only [h_mem, dif_pos] at h
+        · simp only [h_mem, dite_eq_left] at h
           set base := Gas.baseCost s.fork (.System .CREATE2) with hbase
           set md := MachineState.memCost (MachineState.activeWordsAfter
                       s.activeWords.toNat offset.toNat size.toNat)
@@ -4770,7 +4770,7 @@ theorem stackMemFlow_sound_error (s : State) (op : Operation.StackMemFlowOps)
         · rename_i h_ist
           simp at h_sentry
           simp only [State.consumeGas, ← hbase] at h_sentry
-          simp only [Gas.sstoreSentryFloor, if_pos h_ist, Gas.callStipend]
+          simp only [Gas.sstoreSentryFloor, ite_eq_left h_ist, Gas.callStipend]
           omega
         · simp at h_sentry
       · simp [h_sentry] at h

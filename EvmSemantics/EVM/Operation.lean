@@ -1,7 +1,7 @@
 module
 
-public import Batteries.Tactic.Lint.Misc
-public import Batteries.Tactic.Lint.Simp
+public import Batteries.Linter.Misc
+public import Batteries.Linter.Simp
 public import EvmSemantics.EVM.Fork
 
 /-!
